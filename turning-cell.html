@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turning cell for servomotor housings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#eceee9;--fg:#1c2427;--mut:#59656a;--card:#f8f9f6;--line:#cfd4cd;--cut:#2f7a80;--load:#d19a22;--setup:#7b5ea7;--tool:#c4622d;--block:#c23b3b;--idle:#aab2ad;--ok:#3d8a4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191b;--fg:#e4e8e3;--mut:#9aa6a9;--card:#1d2426;--line:#33403f;--idle:#4d5a5b}}
+:root[data-theme="dark"]{--bg:#14191b;--fg:#e4e8e3;--mut:#9aa6a9;--card:#1d2426;--line:#33403f;--idle:#4d5a5b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(38px,8vw,64px);letter-spacing:-.01em}
+h2{font-size:30px;margin:48px 0 12px}
+h3{font-size:21px;margin-bottom:4px}
+p{max-width:68ch;margin:0 0 12px}
+.lead{font-size:19px;color:var(--mut);margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.box p{font-size:15.5px;margin:0;color:var(--mut)}
+.k{display:inline-block;font-weight:600;color:var(--fg)}
+.sim{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:10px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-bottom:12px}
+.ctl label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:3px}
+select,input[type=number],button{font:inherit;font-size:15px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+button{cursor:pointer;font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cut);outline-offset:2px}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--fg)!important}
+canvas{width:100%;height:300px;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.stats div{border-top:2px solid var(--line);padding-top:6px;font-size:13.5px;color:var(--mut)}
+.stats b{display:block;font:700 28px "Barlow Condensed",sans-serif;color:var(--fg)}
+.bar{display:grid;grid-template-columns:90px 1fr 48px;gap:10px;align-items:center;font-size:14px;margin-top:6px}
+.bar span.t{height:12px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar span.t i{display:block;height:100%;background:var(--cut);width:0}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:620px}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut)}
+tr.sel td{background:color-mix(in srgb,var(--cut) 14%,transparent)}
+td.hot{color:var(--tool);font-weight:600}
+ol.flow{padding-left:20px;max-width:68ch}ol.flow li{margin-bottom:6px}
+.small{font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body><main>
+
+<h1>One part, three machines, one bottleneck</h1>
+<p class="lead">Motores Eléctricos SA machines the aluminium end caps of its servomotors in a small cell: two numerically controlled lathes joined by a conveyor, and a CNC drill. This page explains how the cell works, lets you run it, and shows where it loses capacity.</p>
+
+<h2>The case in brief</h2>
+<div class="grid">
+<div class="box"><h3>The product</h3><p>Modular servomotors built from a front cap, a rear cap and an end cap in seven sizes (40 to 250 mm height). Parts are injection-cast aluminium with 1.5 mm of stock left on the faces to machine.</p></div>
+<div class="box"><h3>The demand</h3><p>Stable, growing 2% a year. Production follows demand with weekly scheduling, repeated batches of variable size and the least possible inventory.</p></div>
+<div class="box"><h3>The cell</h3><p>Three operators, one per machine, machines 8 years old. Forklifts serve the cell from a side aisle. Costs: lathes 55 €/h each, drill 35 €/h.</p></div>
+<div class="box"><h3>The task</h3><p>Analyse the efficiency of the cell, see how the main variables affect it, then propose a better layout, new machines or another improvement.</p></div>
+</div>
+
+<h2>How a part flows</h2>
+<ol class="flow">
+<li><span class="k">Lathe 1, phase 1.</span> The operator takes a casting from a container, clamps it by the inside diameter in a special self-adjusting chuck (foot pedal), and machines the first face: bore roughing and finishing, grooving, inner facing and finishing turn. Then the part drops on the conveyor.</li>
+<li><span class="k">Lathe 2, phase 2.</span> The second operator picks the part from the conveyor and machines the outer face: facing, roughing and finishing the diameter to h7.</li>
+<li><span class="k">CNC drill, phase 3.</span> The part is loaded in a fixture that locates on the square outer contour, and the 4 through holes are finished. Finished parts go to a container for the finished-parts store.</li>
+</ol>
+<p>Rear caps can only run on lathe 1, because it holds the right chuck. Changing the chuck on lathe 2 takes about 10 minutes, so it is not done. Tools are changed about every 60 minutes of cutting and the change takes about 70 s. Batch changeovers are short and nearly constant: 7 s on the lathe 1, 30 s on lathe 2, 7 s on the drill.</p>
+
+<h2>Run the cell</h2>
+<p>Pick a part size and a batch length. Each machine’s cycle is its phase time plus loading and unloading. Pieces queue before the next machine and a full buffer blocks the machine upstream.</p>
+<div class="sim">
+<div class="ctl">
+<label>Front cap model<select id="mod"></select></label>
+<label>Batch size<input id="bat" type="number" min="5" max="500" value="50" style="width:90px"></label>
+<label>Speed ×<select id="spd"><option>1</option><option>5</option><option selected>20</option><option>100</option><option>400</option></select></label>
+<label class="chk"><input type="checkbox" id="dbl"> Improvement: second lathe 1 in parallel</label>
+<button id="pp">Pause</button><button id="rs">Restart</button>
+</div>
+<canvas id="cv" role="img" aria-label="Animated flow of parts through lathe 1, conveyor, lathe 2, buffer, CNC drill and output"></canvas>
+<div class="leg"><span><i style="background:var(--load)"></i>Loading / unloading</span><span><i style="background:var(--cut)"></i>Cutting</span><span><i style="background:var(--setup)"></i>Batch setup</span><span><i style="background:var(--tool)"></i>Tool change</span><span><i style="background:var(--block)"></i>Blocked (output full)</span><span><i style="background:var(--idle)"></i>Starved</span></div>
+<div class="stats">
+<div>Simulated time<b id="s-t">0:00:00</b></div>
+<div>Finished parts<b id="s-d">0</b></div>
+<div>Output per hour<b id="s-h">0</b></div>
+<div>Parts in process<b id="s-w">0</b></div>
+</div>
+<div style="margin-top:12px" id="bars"></div>
+</div>
+
+<h2>Cycle times for every model</h2>
+<p>Seconds per part (ideal, without tool changes or setups). The slowest machine sets the pace of the whole cell, and in every size that is lathe 1.</p>
+<div class="scroll"><table id="tb"></table></div>
+<p class="small">Cost per part = total machine cost per hour of the cell ÷ parts per hour. The PDF refers to a weekly demand table (table 4) that is not included in the file, so volumes are not analysed here.</p>
+
+<h2>What the numbers say</h2>
+<div class="grid">
+<div class="box"><h3>Phase 1 is the bottleneck</h3><p>Lathe 1 does five internal operations; lathe 2 only three. Lathe 1’s cycle is 47 s for the smallest cap and 143 s for the largest, against 31 and 92 s on lathe 2.</p></div>
+<div class="box"><h3>Other machines wait</h3><p>Lathe 2 runs at about 65% and the drill at 66% for the smallest cap, only 27% for the largest. The drill is cheap, but its operator is mostly idle.</p></div>
+<div class="box"><h3>Size drives everything</h3><p>Machining time grows roughly with the cap’s diameter, so output falls from about 77 parts/h (D1) to 25 (D7) and cost per part rises accordingly.</p></div>
+<div class="box"><h3>Variability is small</h3><p>Manual times vary ±1.5 s and handling ±2 s, so the conveyor buffer rarely matters. Tool changes (70 s per hour of pure cutting time) cost under 1% of lathe time.</p></div>
+</div>
+
+<h2>Improvement ideas</h2>
+<div class="grid">
+<div class="box"><h3>Parallel lathe 1</h3><p>Tick the option in the simulator. Lathe 1 stops being the limit, lathe 2 and the drill become the pace (31 s for D1). Output rises about 50% for D1; cost per part drops despite the extra 55 €/h.</p></div>
+<div class="box"><h3>Rebalance operations</h3><p>Move one internal operation from phase 1 to lathe 2. Needs a check: lathe 2 clamps by the inside diameter, so only operations that stay clear of the clamped area are candidates.</p></div>
+<div class="box"><h3>Cut the non-productive time</h3><p>Non-productive time equals cutting time on every phase. A robot or gantry for loading and a faster tool path would attack the largest block of time directly.</p></div>
+<div class="box"><h3>Use the idle operator</h3><p>The drill cycle is mostly waiting. One person could tend the drill and unload lathe 2, so the cell would need fewer than three operators.</p></div>
+</div>
+</main>
+<script>
+const M=["D1","D2","D3","D4","D5","D6","D7"],H=[40,60,80,110,130,180,250];
+const f=[[39,47,53,67,79,99,131],[24,30,34,40,50,60,82],[20,20,20,22,22,24,24]];
+const L=[[5,5,6,6,7,8,8],[4,4,5,5,6,6,6],[8,8,9,9,9,10,10]];
+const U=[[3,3,3,3,4,4,4],[3,3,3,3,4,4,4],[3,3,3,3,4,4,4]];
+const MEC=[[15,19,22,29,35,45,61],[9,12,14,17,22,27,38],[10,10,10,11,11,12,12]];
+const SET=[7,30,7],NAME=["Lathe 1","Lathe 2","CNC drill"],COST=[55,55,35];
+const cyc=(m,s)=>f[s][m]+L[s][m]+U[s][m];
+const $=id=>document.getElementById(id);
+$("mod").innerHTML=M.map((n,i)=>`<option value="${i}">${n} (${H[i]} mm)</option>`).join("");
+// table
+function buildTable(){
+ let h="<tr><th>Model</th><th>Lathe 1</th><th>Lathe 2</th><th>Drill</th><th>Parts/h</th><th>€/part</th><th>Parts/h with 2×L1</th><th>€/part with 2×L1</th></tr>";
+ M.forEach((n,m)=>{const c=[0,1,2].map(s=>cyc(m,s)),p=3600/Math.max(...c),p2=3600/Math.max(c[0]/2,c[1],c[2]);
+ h+=`<tr data-m="${m}"><td>${n}</td><td class="hot">${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${p.toFixed(0)}</td><td>${(145/p).toFixed(2)}</td><td>${p2.toFixed(0)}</td><td>${(200/p2).toFixed(2)}</td></tr>`});
+ $("tb").innerHTML=h}
+buildTable();
+// simulation
+let S,N,paused=false,last=0,acc=0;
+function mk(s,m,n,cap){return{name:NAME[s],d:[L[s][m],f[s][m],U[s][m]],setup:SET[s],cutT:MEC[s][m],n,cap,q:0,cnt:0,
+ srv:Array.from({length:n},()=>({ph:[],i:0,rem:0,cut:0,st:"idle",busy:0}))}}
+function init(){const m=+$("mod").value;N=Math.max(1,+$("bat").value||50);
+ S={t:0,done:0,m,st:[mk(0,m,$("dbl").checked?2:1,1e9),mk(1,m,1,8),mk(2,m,1,8)]};
+ [...$("tb").rows].forEach(r=>r.classList.toggle("sel",r.dataset.m==m));last=0}
+function start(st,s,first){st.cnt++;const ph=[];
+ if((st.cnt-1)%N===0)ph.push({t:st.setup,k:"setup"});
+ ph.push({t:st.d[0],k:"load"},{t:st.d[1],k:"cut"});
+ s.cut+=st.cutT;if(s.cut>=3600){s.cut-=3600;ph.push({t:70,k:"tool"})}
+ ph.push({t:st.d[2],k:"unload"});s.ph=ph;s.i=0;s.rem=ph[0].t;s.st=ph[0].k}
+function out(i,s){const nx=S.st[i+1];
+ if(!nx){S.done++;s.st="idle";return}
+ if(nx.q<nx.cap){nx.q++;s.st="idle"}else s.st="blocked"}
+function step(dt){S.t+=dt;
+ for(let i=2;i>=0;i--){const st=S.st[i];
+  for(const s of st.srv){
+   if(s.st==="blocked"){out(i,s)}
+   else if(s.st!=="idle"){s.busy+=dt;s.rem-=dt;
+    while(s.st!=="idle"&&s.st!=="blocked"&&s.rem<=0){const c=s.rem;s.i++;
+     if(s.i<s.ph.length){s.st=s.ph[s.i].k;s.rem=s.ph[s.i].t+c}else out(i,s)}}
+   if(s.st==="idle"&&(i===0||st.q>0)){if(i>0)st.q--;start(st,s)}}}}
+// drawing
+const cv=$("cv"),cx=cv.getContext("2d");
+let W=0,Hh=300;
+function col(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function colorOf(k){return{load:"--load",unload:"--load",cut:"--cut",setup:"--setup",tool:"--tool",blocked:"--block",idle:"--idle"}[k]}
+function draw(ts){
+ const dpr=devicePixelRatio||1,w=cv.clientWidth;
+ if(w!==W){W=w;cv.width=w*dpr;cv.height=Hh*dpr}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,Hh);
+ const fg=col("--fg"),mut=col("--mut"),line=col("--line");
+ const cw=W/7,X=i=>cw*(i+.5),bw=Math.min(92,cw*.82),mid=118;
+ cx.font="600 "+(W<520?10.5:12.5)+"px 'Source Sans 3',sans-serif";cx.textAlign="center";
+ // belts
+ [[1,2,3],[3,4,5]].forEach(([a,b,c],bi)=>{
+  const q=S.st[bi+1].q,y=mid-14;
+  cx.strokeStyle=line;cx.lineWidth=2;cx.beginPath();cx.moveTo(X(a)+bw/2,mid);cx.lineTo(X(c)-bw/2,mid);cx.stroke();
+  cx.fillStyle=col("--card");cx.strokeStyle=line;cx.lineWidth=1;
+  cx.beginPath();cx.roundRect(X(b)-cw*.42,y,cw*.84,28,4);cx.fill();cx.stroke();
+  cx.save();cx.beginPath();cx.rect(X(b)-cw*.42,y,cw*.84,28);cx.clip();
+  cx.strokeStyle=line;const off=q>0&&!paused?(ts/40)%12:0;
+  for(let k=-12;k<cw;k+=12){cx.beginPath();cx.moveTo(X(b)-cw*.42+k+off,y);cx.lineTo(X(b)-cw*.42+k+off,y+4);cx.stroke()}
+  cx.fillStyle=col("--idle");const n=Math.min(q,8),sw=Math.min(13,(cw*.8)/8-2);
+  for(let k=0;k<n;k++)cx.fillRect(X(b)-cw*.4+k*(sw+2)+2,y+8,sw,12);cx.restore();
+  cx.fillStyle=mut;cx.fillText(bi?"Buffer "+q:"Conveyor "+q,X(b),y+46)});
+ // supply
+ cx.fillStyle=col("--idle");for(let k=0;k<6;k++)cx.fillRect(X(0)-bw/2+(k%3)*18+4,mid-20+Math.floor(k/3)*18,14,14);
+ cx.fillStyle=mut;cx.fillText("Castings",X(0),mid+46);
+ // output
+ cx.fillStyle=col("--ok");const nn=Math.min(9,S.done);for(let k=0;k<nn;k++)cx.fillRect(X(6)-bw/2+(k%3)*18+4,mid+16-Math.floor(k/3)*18,14,14);
+ cx.fillStyle=mut;cx.fillText("Finished "+S.done,X(6),mid+46);
+ // machines
+ [1,3,5].forEach((cxn,si)=>{const st=S.st[si],n=st.n,bh=56,gap=14,tot=n*bh+(n-1)*gap,y0=mid-tot/2;
+  st.srv.forEach((s,j)=>{const y=y0+j*(bh+gap),x=X(cxn)-bw/2;
+   cx.fillStyle=col(colorOf(s.st));cx.beginPath();cx.roundRect(x,y,bw,bh,5);cx.fill();
+   if(s.st!=="idle"&&s.st!=="blocked"){const p=1-Math.max(0,s.rem)/s.ph[s.i].t;
+    cx.fillStyle="rgba(0,0,0,.28)";cx.fillRect(x,y+bh-7,bw,7);cx.fillStyle="rgba(255,255,255,.85)";cx.fillRect(x,y+bh-7,bw*p,7)}
+   const worker=["load","unload","setup","tool"].includes(s.st);
+   if(worker){cx.fillStyle=fg;cx.beginPath();cx.arc(x+bw-8,y-6,6,0,7);cx.fill()}
+   cx.fillStyle="#fff";cx.fillText(st.name+(n>1?" "+"AB"[j]:""),X(cxn),y+bh/2-1)});
+  cx.fillStyle=mut;const u=st.srv.reduce((a,s)=>a+s.busy,0)/Math.max(1,S.t*n);
+  cx.fillText(Math.round(u*100)+"% busy",X(cxn),mid+tot/2+20)});
+ // phase labels
+ cx.fillStyle=mut;[["Phase 1: inner face",1],["Phase 2: outer face",3],["Phase 3: 4 holes",5]].forEach(([t,i])=>cx.fillText(t,X(i),24));
+}
+function stats(){const t=S.t;
+ $("s-t").textContent=Math.floor(t/3600)+":"+String(Math.floor(t/60)%60).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0");
+ $("s-d").textContent=S.done;$("s-h").textContent=t>600?Math.round(S.done/t*3600):"…";
+ $("s-w").textContent=S.st.reduce((a,st,i)=>a+(i?st.q:0)+st.srv.filter(s=>s.st!=="idle").length,0);
+ $("bars").innerHTML=S.st.map(st=>{const u=Math.round(100*st.srv.reduce((a,s)=>a+s.busy,0)/Math.max(1,t*st.n));
+  return`<div class="bar"><span>${st.name}</span><span class="t"><i style="width:${u}%"></i></span><span>${u}%</span></div>`}).join("")}
+let sc=0;
+function loop(ts){
+ if(!last)last=ts;const rd=Math.min(.1,(ts-last)/1000);last=ts;
+ if(!paused){acc+=rd*(+$("spd").value);let g=0;while(acc>=.25&&g<200){step(.25);acc-=.25;g++}if(g>=200)acc=0}
+ draw(ts);if(++sc%6===0)stats();requestAnimationFrame(loop)}
+["mod","bat","dbl"].forEach(i=>$(i).addEventListener("change",()=>{init();stats()}));
+$("rs").onclick=()=>{init();stats()};
+$("pp").onclick=e=>{paused=!paused;e.target.textContent=paused?"Resume":"Pause"};
+init();requestAnimationFrame(loop);
+</script></body></html>
